@@ -27,7 +27,13 @@ class TrafficLightDataset(Dataset):
         light_mode = self.labels.iloc[index, 1] #mode of the traffic light
         block = self.labels.iloc[index,6] #label of blocked or unblocked
         points = self.labels.iloc[index, 2:6] #midline coordinates
-        points = [points[0]/4032, points[1]/3024, points[2]/4032, points[3]/3024] #normalize coordinate values to be between [0,1]
+        # added .iloc to remove deprecated use alert
+        points = [
+            points.iloc[0]/4032, 
+            points.iloc[1]/3024, 
+            points.iloc[2]/4032, 
+            points.iloc[3]/3024
+        ] #normalize coordinate values to be between [0,1]
 
         if self.transformation:            
             #random horizontal flip with 50% probability

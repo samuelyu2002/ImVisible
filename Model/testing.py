@@ -52,7 +52,14 @@ correct = 0
 tp = {'0':0, '1':0, '2':0, '3':0, '4':0}
 fp = {'0':0, '1':0, '2':0, '3':0, '4':0}
 fn = {'0':0, '1':0, '2':0, '3':0, '4':0}
-classes = {'0':'red', '1':'green', '2':'none', '3':'countdown_blank', '4':'countdown_green'}
+# Fixed classes order countdown_green <-> none were inverted as per original dataset structure (https://www.juheapi.com/datasets/pedestrian-traffic-lights-ptl); confirmed through manual check
+classes = {
+  '0':'red',
+  '1':'green',
+  '2':'countdown_green',
+  '3':'countdown_blank',
+  '4':'none'
+}
 precisions = []
 recalls = []
 
