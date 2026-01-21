@@ -9,6 +9,13 @@ from helpers import direction_performance
 
 cuda_available = torch.cuda.is_available()
 
+# Resuming Logic
+RESUME_FROM_CHECKPOINT = True
+
+checkpoint_path = "PATH/TO/TRAINING/CHECKPOINT"
+checkpoint = torch.load(checkpoint_path)
+CHECKPOINT_EPOCH = checkpoint['epoch']
+
 BATCH_SIZE = 32
 MAX_EPOCHS = 800
 INIT_LR = 0.001
@@ -34,8 +41,15 @@ if cuda_available:
 
 loss_fn = my_loss
 
-optimizer = torch.optim.Adam(net.parameters(), lr = INIT_LR, weight_decay = 0.000005 )
+optimizer = torch.optim.Adam(net.parameters(), lr=INIT_LR, weight_decay=WEIGHT_DECAY)
 lr_scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, LR_DROP_MILESTONES)
+
+start_epoch = 0
+if RESUME_FROM_CHECKPOINT and os.path.exists(checkpoint_path):
+    checkpoint = torch.load(checkpoint_path)
+    net.load_state_dict(checkpoint['state_dict'])
+    optimizer.load_state_dict(checkpoint['optimizer'])
+    start_epoch = checkpoint['epoch']   # resume from this epoch
 
 #storing all data during training
 train_losses = [] #stores the overall training loss at each epoch
@@ -236,23 +250,26 @@ for epoch in range(MAX_EPOCHS):
             plt.plot(valid_losses)
             plt.show()
         
+        # Create the directory if it doesn't exist
+        os.makedirs(save_path, exist_ok=True)
+
         #stores the network and optimizer weights at the 50th epoch
-        if epoch == 50:
+        if epoch % 10 == 0:
             states = {
                     'epoch': epoch+1,
                     'state_dict': net.state_dict(),
                     'optimizer': optimizer.state_dict()
                     }
-            torch.save(states, save_path + 'epoch_50')
+            torch.save(states, save_path + f'epoch_{epoch}_checkpoint.pth')
             
-        #stores the network and optimizer weights every 200th epoch
-        if epoch%200 == 199:
-            states = {
-                    'epoch': epoch+1,
-                    'state_dict': net.state_dict(),
-                    'optimizer': optimizer.state_dict()
-                    }
-            torch.save(states, save_path + '_epoch_' + str(epoch+1))
+        #stores the network and optimizer weights every 200th epoch (disabled as currently it's saved every 10 epochs)
+        # if epoch%200 == 199:
+        #     states = {
+        #             'epoch': epoch+1,
+        #             'state_dict': net.state_dict(),
+        #             'optimizer': optimizer.state_dict()
+        #             }
+        #     torch.save(states, save_path + '_epoch_' + str(epoch+1))
             
             
 ################
